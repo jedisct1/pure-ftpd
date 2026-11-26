@@ -20,6 +20,8 @@ characters rather than emitting corrupted records.
 races. This improves quota mismatches when a file gets concurrent
 writes (for example after a disconnect). A related case was reported by
 Hebin Lv (Beijing University of Post and Telecommunication).
+ - The project can now be compiled using zig build as an alternative to
+autoconf.
 
 * Version 1.0.53:
  - Added support for IP limits in inetd mode.
