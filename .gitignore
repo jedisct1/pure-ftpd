@@ -6,6 +6,8 @@
 *.tmp
 *~
 .deps
+/.zig-cache/
+/zig-out/
 INSTALL
 Makefile
 Makefile.in

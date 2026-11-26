@@ -16,6 +16,7 @@ doc_DATA = \
 	pureftpd-pgsql.conf
 
 EXTRA_DIST = \
+	build.zig \
 	FAQ \
 	HISTORY \
 	Makefile.gui \
