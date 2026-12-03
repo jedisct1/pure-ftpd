@@ -2690,6 +2690,7 @@ void dodele(char *name)
             st.st_dev != st2.st_dev ||
             st.st_ino != st2.st_ino ||
             st.st_size != st2.st_size) {
+            (void) rename(qtfile, name);
 # ifdef EINVAL
             errno = EINVAL;
 # endif
@@ -3688,11 +3689,12 @@ static off_t get_file_size(const char * const file)
 }
 
 #ifdef QUOTAS
-static int ul_quota_update(const char * const file_name,
+static int ul_quota_update(const int f, const char * const file_name,
                            const int files_count, const off_t bytes)
 {
     Quota quota;
-    off_t file_size = (off_t) -1;
+    struct stat st;
+    struct stat st_name;
     int overflow;
     int ret = 0;
 
@@ -3704,11 +3706,16 @@ static int ul_quota_update(const char * const file_name,
     }
     if (overflow != 0) {
         ret = 1;
-        if (file_name != NULL) {
-            file_size = get_file_size(file_name);
+        if (fstat(f, &st) != 0) {
+            return ret;
         }
-        if (file_size >= (off_t) 0 && unlink(file_name) == 0) {
-            (void) quota_update(&quota, -1, (long long) -file_size, NULL);
+        if (stat(file_name, &st_name) == 0 &&
+            st_name.st_dev == st.st_dev && st_name.st_ino == st.st_ino) {
+            if (unlink(file_name) == 0) {
+                (void) quota_update(&quota, -1, (long long) -st.st_size, NULL);
+            }
+        } else if (st.st_nlink == 1 && ftruncate(f, (off_t) 0) == 0) {
+            (void) quota_update(&quota, 0, (long long) -st.st_size, NULL);
         }
     }
     displayquota(&quota);
@@ -3947,6 +3954,7 @@ static int ulhandler_handle_commands(ULHandler * const ulhandler)
 static int ul_handle_data(ULHandler * const ulhandler, off_t * const uploaded,
                           const double ts_start)
 {
+    struct stat st;
     ssize_t readnb;
     double required_sleep = 0.0;
     int pollret;
@@ -3980,6 +3988,13 @@ static int ul_handle_data(ULHandler * const ulhandler, off_t * const uploaded,
             return 0;
         }
         addreply_noformat(451, MSG_DATA_READ_FAILED);
+        return -1;
+    }
+    if (ulhandler->max_filesize >= (off_t) 0 &&
+        (fstat(ulhandler->f, &st) != 0 || st.st_nlink == 0 ||
+         st.st_size < ulhandler->cur_pos)) {
+        addreply_noformat(451, MSG_WRITE_FAILED
+                          " (deleted or overwritten by another session)");
         return -1;
     }
     if (ul_dowrite(ulhandler, ulhandler->buf, readnb, uploaded) != 0) {
@@ -4302,7 +4317,6 @@ void dostor(char *name, const int append, const int autorename)
          quota.size > user_quota_size ||
          (max_filesize = user_quota_size - quota.size) < (off_t) 0)) {
         overflow = 1;
-        (void) close(f);
         goto afterquota;
     }
     quota_unlock();
@@ -4359,7 +4373,6 @@ void dostor(char *name, const int append, const int autorename)
     } else {
         ret = -1;
     }
-    (void) close(f);
     closedata();
 
     /* Here ends the real upload code */
@@ -4405,7 +4418,7 @@ void dostor(char *name, const int append, const int autorename)
                 goto afterquota;
             } else {
 #ifdef QUOTAS
-                ul_quota_update(name2 ? name2 : name, 1, atomic_file_size);
+                ul_quota_update(f, name2 ? name2 : name, 1, atomic_file_size);
 #endif
                 atomic_file = NULL;
             }
@@ -4423,20 +4436,24 @@ void dostor(char *name, const int append, const int autorename)
                 restartat > original_file_size) {
                 original_file_size = restartat;
             }
+            if (atomic_file_size < restartat) {
+                atomic_file_size = restartat + ulhandler.total_uploaded;
+            }
             if (rename(atomic_file, name) != 0) {
                 error(553, MSG_RENAME_FAILURE);
                 goto afterquota;
             } else {
 #ifdef QUOTAS
                 overflow = ul_quota_update
-                    (name, files_count, atomic_file_size - original_file_size);
+                    (f, name, files_count,
+                     atomic_file_size - original_file_size);
 #endif
                 atomic_file = NULL;
             }
         } else {
 #ifdef QUOTAS
             overflow = ul_quota_update
-                (name, files_count, ulhandler.total_uploaded);
+                (f, name, files_count, ulhandler.total_uploaded);
 #endif
         }
     }
@@ -4444,6 +4461,7 @@ void dostor(char *name, const int append, const int autorename)
 #ifdef QUOTAS
     quota_unlock();
 #endif
+    (void) close(f);
     if (overflow > 0) {
         addreply(552, MSG_QUOTA_EXCEEDED, name);
     } else {
