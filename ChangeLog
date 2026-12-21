@@ -1,3 +1,14 @@
+* Version 1.0.55:
+ - Virtual quota accounting is more accurate under concurrent file operations.
+Thanks to Hebin Lv (Beijing University of Post and Telecommunication) for
+reporting a race.
+ - The project can now be compiled using `zig build` as an alternative to
+Autotools.
+ - Fixed XML attribute escaping in pure-ftpwho.
+ - Fixed PAM response indexing for conversations with mixed message types.
+ - Fixed per-IP connection limit handling when the tracking table is full.
+ - Fixed fakechroot build compatibility.
+
 * Version 1.0.54:
  - Multiple hardening fixes across PureDB, the IP access checker, PAM, LDAP,
 quota handling, and pure-pwconvert.
@@ -16,10 +27,6 @@ ACCEPT_ROOT_VIRTUAL_USERS at build time, as documented.
  - Anonymous LDAP binds work again after a regression introduced in 1.0.53.
  - Pure-pwconvert skips entries whose fields contain ':' or newline
 characters rather than emitting corrupted records.
- - Virtual quotas are now a bit more accurate, including a race reported by
-Hebin Lv (Beijing University of Post and Telecommunication).
- - The project can now be compiled using zig build as an alternative to
-autoconf.
 
 * Version 1.0.53:
  - Added support for IP limits in inetd mode.

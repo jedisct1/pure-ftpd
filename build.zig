@@ -1,7 +1,7 @@
 const std = @import("std");
 
 fn configHeader(b: *std.Build, target: std.Target) *std.Build.Step.ConfigHeader {
-    const version = "1.0.54";
+    const version = "1.0.55";
     const config = b.addConfigHeader(.{ .include_path = "config.h" }, .{
         .PACKAGE = "pure-ftpd",
         .PACKAGE_VERSION = version,
