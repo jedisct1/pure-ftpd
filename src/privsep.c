@@ -176,7 +176,7 @@ static int privsep_privpart_removeftpwhoentry(const int psfd)
 int privsep_removeftpwhoentry(void)
 {
     PrivSepQuery query;
-    PrivSepQuery answer;
+    PrivSepAnswer answer;
 
     query.removeftpwhoentry.cmd = PRIVSEPCMD_REMOVEFTPWHOENTRY;
     if (privsep_sendcmd(psfd, &query, sizeof query) != 0 ||

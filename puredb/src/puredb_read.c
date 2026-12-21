@@ -116,6 +116,7 @@ int puredb_open(PureDB * const db, const char *dbfile)
         ((size_t) (256U + 1U) * sizeof(puredb_u32_t) +
             sizeof PUREDB_VERSION - (size_t) 1U)) {
         close(db->fd);
+        db->fd = -1;
 
         return -2;
     }

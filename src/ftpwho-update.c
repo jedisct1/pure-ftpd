@@ -102,6 +102,7 @@ int ftpwho_initwho(void)
 {
     int fd;
     size_t scoreboardfile_size;
+    ssize_t written;
     struct stat st;
 
     shm_data_cur = NULL;
@@ -161,14 +162,18 @@ int ftpwho_initwho(void)
         ) {
         err2:
         close(mmap_fd);
+        mmap_fd = -1;
         goto err;
     }
     if (lseek(mmap_fd, (off_t) (sizeof (FTPWhoEntry) - 1U),
               SEEK_SET) == (off_t) -1) {
         goto err2;
     }
-    while (write(mmap_fd, "", (size_t) 1U) < 0 &&
+    while ((written = write(mmap_fd, "", (size_t) 1U)) < (ssize_t) 0 &&
            (errno == EAGAIN || errno == EINTR));
+    if (written != (ssize_t) 1) {
+        goto err2;
+    }
     lock.l_whence = SEEK_SET;
     lock.l_start = (off_t) 0;
     lock.l_len = (off_t) 0;

@@ -264,6 +264,10 @@ void pw_extauth_check(AuthResult * const result,
           result->dir == NULL))) {
         result->auth_ok = -1;
     }
+    if (result->auth_ok != 1) {
+        free((void *) result->dir);
+        result->dir = NULL;
+    }
     bye:
     if (kindy != -1) {
         close(kindy);

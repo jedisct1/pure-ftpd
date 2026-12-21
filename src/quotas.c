@@ -188,12 +188,14 @@ void displayquota(Quota * const quota_)
         quota = *quota_;
     }
     if (user_quota_files < ULONG_LONG_MAX) {
-        pct = (double) quota.files * 100.0 / (double) user_quota_files;
+        pct = user_quota_files == 0ULL ? 100.0 :
+            (double) quota.files * 100.0 / (double) user_quota_files;
         addreply(0, MSG_QUOTA_FILES, quota.files, (int) pct,
                  (unsigned long long) user_quota_files);
     }
     if (user_quota_size < ULONG_LONG_MAX) {
-        pct = (double) quota.size * 100.0 / (double) user_quota_size;
+        pct = user_quota_size == 0ULL ? 100.0 :
+            (double) quota.size * 100.0 / (double) user_quota_size;
         addreply(0, MSG_QUOTA_SIZE,
                  quota.size / 1024ULL, (int) pct,
                  (unsigned long long) user_quota_size / 1024ULL);

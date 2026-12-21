@@ -305,6 +305,9 @@ static int mergefiles(PureDBW * const dbw)
     size_t readnb;
     char buf[4096];
 
+    if (fflush(dbw->fpdata) != 0) {
+        return -1;
+    }
     rewind(dbw->fpdata);
     while ((readnb = fread(buf, (size_t) 1U, sizeof buf, dbw->fpdata)) >
            (size_t) 0U) {
@@ -312,12 +315,17 @@ static int mergefiles(PureDBW * const dbw)
             return -1;
         }
     }
+    if (ferror(dbw->fpdata)) {
+        return -1;
+    }
     fp = dbw->fpdata;
     dbw->fpdata = NULL;
     if (fclose(fp) != 0) {
         return -1;
     }
-    fflush(dbw->fpindex);
+    if (fflush(dbw->fpindex) != 0) {
+        return -1;
+    }
 #ifdef HAVE_FILENO
     fsync(fileno(dbw->fpindex));
 # ifdef F_FULLFSYNC

@@ -143,10 +143,10 @@ static void text_output_line(const pid_t pid, const char * const account,
         }
         if ((long double) total_size > 0.0L) {
             pct = ((long double) current_size * 100.0) / (long double) total_size;
-            pcti = (int) (pct + 0.5L);
-            if (pcti > 100) {
-                pcti = 100;           /* should never happen */
+            if (pct > 100.0L) {
+                pct = 100.0L;           /* should never happen */
             }
+            pcti = (int) (pct + 0.5L);
         }
     }
     printf("|%5lu | %-8s| %02lu:%02lu | %s | %-42s|\n",
@@ -381,10 +381,10 @@ static void html_output_line(const pid_t pid, const char * const account,
             int pcti;
 
             pct = ((long double) current_size * 100.0L) / (long double) total_size;
-            pcti = (int) (pct + 0.5L);
-            if (pcti > 100) {
-                pcti = 100;           /* should never happen */
+            if (pct > 100.0L) {
+                pct = 100.0L;           /* should never happen */
             }
+            pcti = (int) (pct + 0.5L);
             printf("    <td>%llu/%llu (%d%% - %lu KB/s)</td>\n",
                    (unsigned long long) (current_size / 1024),
                    (unsigned long long) (total_size / 1024),
@@ -454,10 +454,10 @@ static void xml_output_line(const pid_t pid, const char * const account,
         }
         if ((long double) total_size > 0.0L) {
             pct = ((long double) current_size * 100.0L) / (long double) total_size;
-            pcti = (int) (pct + 0.5L);
-            if (pcti > 100) {
-                pcti = 100;           /* should never happen */
+            if (pct > 100.0L) {
+                pct = 100.0L;           /* should never happen */
             }
+            pcti = (int) (pct + 0.5L);
             printf(" resume=\"%llu\"", (unsigned long long) restartat);
             printf(" current_size=\"%llu\"", (unsigned long long) current_size);
             printf(" total_size=\"%llu\"", (unsigned long long) total_size);
@@ -529,10 +529,10 @@ static void plist_output_line(const pid_t pid, const char * const account,
         }
         if ((long double) total_size > 0.0L) {
             pct = ((long double) current_size * 100.0L) / (long double) total_size;
-            pcti = (int) (pct + 0.5L);
-            if (pcti > 100) {
-                pcti = 100;           /* should never happen */
+            if (pct > 100.0L) {
+                pct = 100.0L;           /* should never happen */
             }
+            pcti = (int) (pct + 0.5L);
             puts("\t\t\t<key>resume</key>");
             printf("\t\t\t<string>%llu</string>\n", (unsigned long long) restartat);
             puts("\t\t\t<key>current_size</key>");
@@ -635,10 +635,10 @@ static void shell_output_line(const pid_t pid, const char * const account,
         }
         if ((long double) total_size > 0.0L) {
             pct = ((long double) current_size * 100.0L) / (long double) total_size;
-            pcti = (int) (pct + 0.5L);
-            if (pcti > 100) {
-                pcti = 100;           /* should never happen */
+            if (pct > 100.0L) {
+                pct = 100.0L;           /* should never happen */
             }
+            pcti = (int) (pct + 0.5L);
         }
     }
     printf("%lu|", (unsigned long) pid);

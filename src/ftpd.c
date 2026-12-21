@@ -598,7 +598,6 @@ void logfile(const int crit, const char *format, ...)
     char line[MAX_SYSLOG_LINE];
 
     if (no_syslog != 0) {
-        va_end(va);
         return;
     }
     va_start(va, format);
@@ -859,6 +858,8 @@ static void do_ipv6_port(char *p, char delim)
         addreply_noformat(501, MSG_SYNTAX_ERROR_IP);
         return;
     }
+    memset(&a, 0, sizeof a);
+    SET_STORAGE_LEN(a, sizeof(struct sockaddr_in6));
     if (generic_aton(deb, &a) != 0) {
         goto nope;
     }
@@ -1524,9 +1525,11 @@ static AuthResult pw_check(const char *account, const char *password,
                     result.throttling_bandwidth_dl > 0UL) {
                     throttling_bandwidth_dl = result.throttling_bandwidth_dl;
                 }
-                throttling_delay = 1000000 /
-                    (throttling_bandwidth_dl | throttling_bandwidth_ul);
-                throttling = 2;
+                if ((throttling_bandwidth_dl | throttling_bandwidth_ul) != 0UL) {
+                    throttling_delay = 1000000 /
+                        (throttling_bandwidth_dl | throttling_bandwidth_ul);
+                    throttling = 2;
+                }
             }
 #endif
 #ifdef QUOTAS
@@ -4193,6 +4196,7 @@ void dostor(char *name, const int append, const int autorename)
 #endif
     const char *name2 = NULL;
 
+    ulhandler.total_uploaded = 0;
     if (type < 1 || (type == 1 && restartat > (off_t) 1)) {
         addreply_noformat(503, MSG_NO_ASCII_RESUME);
         goto end;

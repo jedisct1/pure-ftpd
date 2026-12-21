@@ -596,7 +596,9 @@ static FILE *create_newpasswd(const char * const file,
                 return NULL;
             }
         }
-        fflush(fp2);
+        if (fflush(fp2) != 0) {
+            goto err;
+        }
         fsync(fd2);
     }
     if (error_if_not_found != 0 && found == 0) {
@@ -612,11 +614,12 @@ static FILE *create_newpasswd(const char * const file,
 static int commit_newpasswd(FILE * const fp2, const char * const file2,
                               const char * const file)
 {
-    fflush(fp2);
+    const int ret = fflush(fp2);
+
 #ifdef HAVE_FILENO
     fsync(fileno(fp2));
 #endif
-    if (fclose(fp2) != 0) {
+    if (fclose(fp2) != 0 || ret != 0) {
         perror("Unable to close the file");
     } else if (rename(file2, file) == 0) {
         return 0;
@@ -645,7 +648,7 @@ static int add_new_pw_line(FILE * const fp2, const PWInfo * const pwinfo)
                 pwinfo->gecos, pwinfo->home) < 0) {
         return -1;
     }
-    if (pwinfo->has_bw_ul != 0) {
+    if (pwinfo->has_bw_ul > 0) {
         if (fprintf(fp2, "%lu",                 /* bw_ul */
                     (unsigned long) pwinfo->bw_ul) < 0) {
             return -1;
@@ -654,7 +657,7 @@ static int add_new_pw_line(FILE * const fp2, const PWInfo * const pwinfo)
     if (fprintf(fp2, PW_LINE_SEP) < 0) {
         return -1;
     }
-    if (pwinfo->has_bw_dl != 0) {
+    if (pwinfo->has_bw_dl > 0) {
         if (fprintf(fp2, "%lu",                 /* bw_dl */
                     (unsigned long) pwinfo->bw_dl) < 0) {
             return -1;
@@ -663,7 +666,7 @@ static int add_new_pw_line(FILE * const fp2, const PWInfo * const pwinfo)
     if (fprintf(fp2, PW_LINE_SEP) < 0) {
         return -1;
     }
-    if (pwinfo->has_ul_ratio != 0) {
+    if (pwinfo->has_ul_ratio > 0) {
         if (fprintf(fp2, "%u",             /* ratio up */
                     pwinfo->ul_ratio) < 0) {
             return -1;
@@ -672,7 +675,7 @@ static int add_new_pw_line(FILE * const fp2, const PWInfo * const pwinfo)
     if (fprintf(fp2, PW_LINE_SEP) < 0) {
         return -1;
     }
-    if (pwinfo->has_dl_ratio != 0) {
+    if (pwinfo->has_dl_ratio > 0) {
         if (fprintf(fp2, "%u",             /* ratio down */
                     pwinfo->dl_ratio) < 0) {
             return -1;
@@ -681,7 +684,7 @@ static int add_new_pw_line(FILE * const fp2, const PWInfo * const pwinfo)
     if (fprintf(fp2, PW_LINE_SEP) < 0) {
         return -1;
     }
-    if (pwinfo->has_per_user_max != 0) {
+    if (pwinfo->has_per_user_max > 0) {
     if (fprintf(fp2, "%u", pwinfo->per_user_max) < 0) {
         return -1;
     }
@@ -689,7 +692,7 @@ static int add_new_pw_line(FILE * const fp2, const PWInfo * const pwinfo)
     if (fprintf(fp2, PW_LINE_SEP) < 0) {
         return -1;
     }
-    if (pwinfo->has_quota_files != 0) {
+    if (pwinfo->has_quota_files > 0) {
         if (fprintf(fp2, "%llu",           /* files quota */
                     pwinfo->quota_files) < 0) {
             return -1;
@@ -698,7 +701,7 @@ static int add_new_pw_line(FILE * const fp2, const PWInfo * const pwinfo)
     if (fprintf(fp2, PW_LINE_SEP) < 0) {
         return -1;
     }
-    if (pwinfo->has_quota_size != 0) {
+    if (pwinfo->has_quota_size > 0) {
         if (fprintf(fp2, "%llu",           /* size quota */
                     pwinfo->quota_size) < 0) {
             return -1;
@@ -731,7 +734,7 @@ static int add_new_pw_line(FILE * const fp2, const PWInfo * const pwinfo)
     if (fprintf(fp2, PW_LINE_SEP) < 0) {
         return -1;
     }
-    if (pwinfo->has_time != 0) {
+    if (pwinfo->has_time > 0) {
         if (fprintf(fp2, "%u-%u",                     /* time restrictions */
                     pwinfo->time_begin, pwinfo->time_end) < 0) {
             return -1;
