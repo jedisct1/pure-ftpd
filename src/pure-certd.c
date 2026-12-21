@@ -321,7 +321,7 @@ static void process(const int clientfd)
 
 int listencnx(void)
 {
-    struct sockaddr_un *saddr;
+    struct sockaddr_un *saddr = NULL;
     int clientfd;
     int ret = -1;
     const size_t socketpath_len = strlen(socketpath);

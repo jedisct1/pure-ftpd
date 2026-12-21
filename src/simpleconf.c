@@ -723,7 +723,8 @@ sc_build_command_line_from_file(const char *file_name,
 
     *argc_p = 0;
     *argv_p = NULL;
-    if ((argv = malloc(sizeof *argv)) == NULL ||
+    /* setprocessname() sets argv[1], even if there are no options */
+    if ((argv = malloc(2U * sizeof *argv)) == NULL ||
         (app_name = strdup(app_name)) == NULL) {
         sc_argv_free(argc, argv);
         return -1;

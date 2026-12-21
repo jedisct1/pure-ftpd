@@ -78,7 +78,7 @@ static int ssl_servername_cb(SSL *cnx, int *al, void *arg)
         die(400, LOG_INFO, MSG_LOGOUT);
     }
     if (result.action == CERT_ACTION_DEFAULT) {
-        return SSL_TLSEXT_ERR_OK;
+        goto bye;
     }
     if (result.cert_file == NULL) {
         if (result.action == CERT_ACTION_STRICT) {
@@ -118,6 +118,12 @@ static int ssl_servername_cb(SSL *cnx, int *al, void *arg)
 # endif
         SSL_set_options(tls_data_cnx, ctx_options);
     }
+    bye:
+    if (result.key_file != result.cert_file) {
+        free(result.key_file);
+    }
+    free(result.cert_file);
+
     return SSL_TLSEXT_ERR_OK;
 }
 

@@ -184,6 +184,9 @@ void pw_extauth_check(AuthResult * const result,
 #endif
 
     result->auth_ok = 0;
+    if (saddr == NULL) {
+        return;
+    }
     if (getnameinfo((struct sockaddr *) sa, STORAGE_LEN(*sa),
                     sa_hbuf, sizeof sa_hbuf,
                     sa_port, sizeof sa_port,

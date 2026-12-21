@@ -1011,6 +1011,7 @@ void donlst(const char *base)
     }
     opendata();
     if ((c = xferfd) == -1) {
+        closedir(dir);
         goto bye;
     }
     doreply();

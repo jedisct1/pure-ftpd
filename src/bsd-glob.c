@@ -539,8 +539,6 @@ glob2(Char *pathbuf, Char *pathbuf_last, Char *pathend, Char *pathend_last,
             *pathend = EOS;
             if (limitp->glim_stat++ >= pglob->gl_maxfiles) {
                 errno = 0;
-                *pathend++ = SEP;
-                *pathend = EOS;
                 return GLOB_NOSPACE;
             }
             if (g_lstat(pathbuf, &sb, pglob)) {

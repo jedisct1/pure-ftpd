@@ -4780,7 +4780,7 @@ static int fortune(void)
         }
     }
     fortunepnt = fortune;
-    while (*bufpnt != 0 && bufpnt != bufend &&
+    while (bufpnt != bufend && *bufpnt != 0 &&
            fortunepnt != &fortune[sizeof fortune - 1U]) {
         if (bufpnt[0] == '\n') {
             if (&bufpnt[1] != bufend && bufpnt[1] == '%') {

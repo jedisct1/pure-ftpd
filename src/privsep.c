@@ -98,6 +98,7 @@ int privsep_recvfd(const int psfd)
     size_t sizeof_buf_ = sizeof_buf;
     PrivSepCmd fodder = PRIVSEPCMD_NONE;
     ssize_t received;
+    int fd;
 
     if (sizeof_buf_ < sizeof *cmsg) {
         sizeof_buf_ = sizeof *cmsg;
@@ -136,7 +137,10 @@ int privsep_recvfd(const int psfd)
         ALLOCA_FREE(buf);
         return -1;
     }
-    return *fdptr;
+    fd = *fdptr;
+    ALLOCA_FREE(buf);
+
+    return fd;
 }
 
 static void privsep_unpriv_user(void)

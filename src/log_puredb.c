@@ -451,6 +451,7 @@ void pw_puredb_check(AuthResult * const result,
     size_t retlen;
 
     result->auth_ok = 0;
+    result->dir = NULL;
     (void) sa;
     (void) peer;
     if (puredb_open(&db, pdb_filename) != 0) {
@@ -464,6 +465,8 @@ void pw_puredb_check(AuthResult * const result,
     }
     result->auth_ok--;
     if (pw_puredb_parseline(line, password, sa, peer, result) != 0) {
+        free((void *) result->dir);
+        result->dir = NULL;
         goto bye;
     }
     result->slow_tilde_expansion = 1;
