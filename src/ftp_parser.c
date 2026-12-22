@@ -230,6 +230,7 @@ void parser(void)
     size_t n;
 
 #ifdef IMPLICIT_TLS
+    alarm(idletime * 2);
     (void) tls_init_new_session();
     data_protection_level = CPL_PRIVATE;
 #endif
